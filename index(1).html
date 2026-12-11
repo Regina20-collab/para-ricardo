@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi coincidencia favorita</title>
+<meta name="claude:search" content="Una carta animada de regalo sobre un fondo de estrellas: las frases aparecen una por una mientras dos estrellas se encuentran y forman una galaxia. En una parte se tocan siete estrellas y cada una revela un recuerdo. Parecido a los regalos virtuales románticos con tema de universo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04060d;--ink:#f3efe6;--dim:rgba(243,239,230,.5);--gold:#f1cf8e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 70%,#0b1024 0%,#060914 45%,var(--bg) 100%);color:var(--ink);font:16px/1.4 "Cormorant Garamond",Georgia,serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.top{position:fixed;top:18px;left:22px;right:22px;display:flex;justify-content:space-between;font:11px/1 "Cormorant Garamond",serif;letter-spacing:.08em;color:rgba(243,239,230,.28);z-index:3;pointer-events:none}
+.top b{color:var(--gold);opacity:.6;font-weight:400}
+#txt{position:fixed;left:50%;top:36%;width:min(92vw,720px);transform:translate(-50%,-50%);text-align:center;z-index:2;opacity:0;filter:blur(6px);transition:opacity 1.3s ease,filter 1.3s ease;pointer-events:none}
+#txt.on{opacity:1;filter:blur(0)}
+#line{font-size:clamp(24px,5vw,40px);line-height:1.25;font-weight:400;text-shadow:0 0 18px rgba(255,236,200,.18)}
+#line.big{font-size:clamp(34px,8vw,62px);font-weight:500}
+#sub{margin-top:10px;font-size:clamp(13px,2.4vw,15px);font-style:italic;color:var(--dim);min-height:1em}
+#go{position:fixed;left:50%;top:54%;transform:translateX(-50%);z-index:4;font:500 16px "Cormorant Garamond",serif;letter-spacing:.06em;color:var(--ink);background:rgba(255,255,255,.03);border:1px solid rgba(243,239,230,.35);border-radius:10px;padding:12px 26px;min-height:44px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity 1.2s,border-color .3s,background .3s}
+#go.on{opacity:1;pointer-events:auto}
+#go:hover,#go:focus-visible{border-color:var(--gold);background:rgba(241,207,142,.08);outline:none}
+.st{position:fixed;z-index:4;width:48px;height:48px;margin:-24px 0 0 -24px;border:0;background:none;cursor:pointer;opacity:0;transition:opacity 1.4s;pointer-events:none}
+.st.on{opacity:1;pointer-events:auto}
+.st::before{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px rgba(255,255,255,.55),0 0 24px 8px rgba(170,190,255,.18);animation:pulse 2.2s ease-in-out infinite}
+.st.done::before{background:var(--gold);box-shadow:0 0 14px 5px rgba(241,207,142,.7),0 0 34px 12px rgba(241,207,142,.25);animation:none}
+.st:focus-visible{outline:1px solid rgba(241,207,142,.5);border-radius:50%}
+@keyframes pulse{50%{transform:scale(1.7);opacity:.6}}
+#sign{position:fixed;left:0;right:0;bottom:7%;text-align:center;z-index:2;font-size:clamp(15px,3vw,19px);font-style:italic;color:var(--dim);opacity:0;transition:opacity 2s}
+#sign.on{opacity:1}
+#again{display:block;margin:14px auto 0;font:14px "Cormorant Garamond",serif;color:rgba(243,239,230,.45);background:none;border:0;cursor:pointer;min-height:44px;padding:0 16px;opacity:0;pointer-events:none;transition:opacity 2s}
+#again.on{opacity:1;pointer-events:auto}
+#again:hover{color:var(--gold)}
+</style>
+<canvas id="sky"></canvas>
+<div class="top"><span>Para Ricardo · un pequeño universo</span><b>✦</b></div>
+<div id="txt"><div id="line"></div><div id="sub"></div></div>
+<button id="go" type="button">Comenzar ✦</button>
+<div id="stars"></div>
+<div id="sign">Con amor, Zoe<button id="again" type="button">Volver a ver ✦</button></div>
+
+<script>
+{
+const NAME='Ricardo', FROM='Zoe';
+const cv=document.getElementById('sky'),cx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
+size();addEventListener('resize',size);
+
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/1.5;
+const bg=Array.from({length:260},()=>({x:Math.random(),y:Math.random(),r:rnd(.3,1.3),p:rnd(0,6.28),s:rnd(.4,1.6)}));
+const N=1100;
+const gal=Array.from({length:N},(_,i)=>{
+  const r=Math.pow(Math.random(),1.5);
+  const arm=(i%2)*Math.PI;
+  return{r,a:arm+r*5.4+gauss()*(.55-r*.25),w:.05/(.18+r),z:rnd(.5,1.7),
+    c:r<.22?[255,222,165]:r<.5?[245,232,205]:[205,218,255],o:rnd(.35,1),j:gauss()*.04};
+});
+const cons=[[-.95,-.25],[-.55,-.55],[-.1,-.35],[.4,-.6],[.85,-.2],[.55,.25],[-.5,.3]];
+
+// estado animado (S) y su destino (T)
+const S={pair:0,pairA:0,merge:0,form:0,scale:1,tilt:.42,con:0,cy:.66,core:0};
+const T={...S};
+const RATE={pair:.35,pairA:.8,merge:.6,form:.22,scale:.5,tilt:.5,con:.7,cy:.5,core:.5};
+function set(o){Object.assign(T,o)}
+
+let shoot=null,nextShoot=performance.now()+4000,last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  for(const k in S)S[k]+=(T[k]-S[k])*Math.min(1,dt*RATE[k]);
+  const t=now/1000;
+  cx.clearRect(0,0,W,H);
+  cx.globalCompositeOperation='lighter';
+  for(const s of bg){
+    const a=.25+.55*(.5+.5*Math.sin(t*s.s+s.p));
+    cx.fillStyle=`rgba(220,228,255,${a*.7})`;
+    cx.beginPath();cx.arc(s.x*W,s.y*H,s.r,0,6.283);cx.fill();
+  }
+  if(now>nextShoot&&!shoot){shoot={x:rnd(.1,.8)*W,y:rnd(.02,.35)*H,vx:rnd(380,560),vy:rnd(120,220),l:1};nextShoot=now+rnd(5000,11000)}
+  if(shoot){
+    shoot.x+=shoot.vx*dt;shoot.y+=shoot.vy*dt;shoot.l-=dt*1.1;
+    const g=cx.createLinearGradient(shoot.x,shoot.y,shoot.x-shoot.vx*.18,shoot.y-shoot.vy*.18);
+    g.addColorStop(0,`rgba(255,255,255,${Math.max(0,shoot.l)})`);g.addColorStop(1,'rgba(255,255,255,0)');
+    cx.strokeStyle=g;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(shoot.x,shoot.y);cx.lineTo(shoot.x-shoot.vx*.18,shoot.y-shoot.vy*.18);cx.stroke();
+    if(shoot.l<=0)shoot=null;
+  }
+  const X=W/2,Y=H*S.cy,R=Math.min(W*.42,H*.3)*S.scale;
+  // constelación
+  if(S.con>.01){
+    cx.strokeStyle=`rgba(241,207,142,${S.con*.22})`;cx.lineWidth=.8;cx.beginPath();
+    cons.forEach(([a,b],i)=>{const px=X+a*R*1.25,py=Y+b*R*.9;i?cx.lineTo(px,py):cx.moveTo(px,py)});cx.stroke();
+    for(const [a,b] of cons){cx.fillStyle=`rgba(255,240,215,${S.con*.85})`;cx.beginPath();cx.arc(X+a*R*1.25,Y+b*R*.9,1.6,0,6.283);cx.fill()}
+  }
+  // halo del núcleo
+  const ca=Math.max(S.form,S.core);
+  if(ca>.01){
+    const g=cx.createRadialGradient(X,Y,0,X,Y,R*.75);
+    g.addColorStop(0,`rgba(255,214,150,${.42*ca})`);g.addColorStop(.25,`rgba(240,190,140,${.14*ca})`);g.addColorStop(1,'rgba(120,120,200,0)');
+    cx.fillStyle=g;cx.beginPath();cx.ellipse(X,Y,R*.75,R*.75*Math.max(.35,S.tilt+.1),-.3,0,6.283);cx.fill();
+  }
+  // galaxia
+  if(S.form>.005){
+    const ct=Math.cos(-.3),st=Math.sin(-.3),lim=S.form*1.08;
+    for(const p of gal){
+      if(p.r>lim)continue;
+      const fade=Math.min(1,(lim-p.r)*7);
+      const a=p.a+t*p.w,rr=(p.r+p.j)*R;
+      const x0=Math.cos(a)*rr,y0=Math.sin(a)*rr*S.tilt;
+      const x=X+x0*ct-y0*st,y=Y+x0*st+y0*ct;
+      const al=p.o*fade*(.55+.45*Math.sin(t*1.3+p.a*7));
+      cx.fillStyle=`rgba(${p.c[0]},${p.c[1]},${p.c[2]},${al})`;
+      cx.fillRect(x,y,p.z,p.z);
+    }
+  }
+  // las dos estrellas que se encuentran
+  if(S.pairA>.01){
+    const sep=(1-S.pair)*W*.36+5*(1-S.merge);
+    const wob=Math.sin(t*.9)*8*(1-S.pair);
+    for(const [dx,dy] of [[-sep,wob],[sep,-wob]]){
+      const px=X+dx,py=Y+dy,al=S.pairA;
+      const g=cx.createRadialGradient(px,py,0,px,py,22+S.pair*18);
+      g.addColorStop(0,`rgba(255,236,200,${.9*al})`);g.addColorStop(.15,`rgba(255,210,150,${.35*al})`);g.addColorStop(1,'rgba(255,200,140,0)');
+      cx.fillStyle=g;cx.beginPath();cx.arc(px,py,22+S.pair*18,0,6.283);cx.fill();
+      cx.fillStyle=`rgba(255,250,240,${al})`;cx.beginPath();cx.arc(px,py,1.8,0,6.283);cx.fill();
+    }
+  }
+  cx.globalCompositeOperation='source-over';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// texto
+const box=document.getElementById('txt'),line=document.getElementById('line'),sub=document.getElementById('sub');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function show(t,s='',big=false){
+  if(box.classList.contains('on')){box.classList.remove('on');await sleep(1100)}
+  line.innerHTML=esc(t).replace(/\n/g,'<br>');line.className=big?'big':'';sub.textContent=s;
+  box.classList.add('on');
+}
+async function hide(){box.classList.remove('on');await sleep(1100)}
+
+// estrellas para tocar
+const memories=['La tranquilidad de estar contigo.','Tus abrazos.','Cada recuerdo que\ntodavía nos falta crear.','Las conversaciones que\nno quiero terminar.','Tu forma de hacer\nespecial un día normal.','Tu sonrisa.','Simplemente tú.'];
+const spots=[[16,60],[84,57],[27,82],[73,84],[9,74],[91,73],[50,92]];
+const holder=document.getElementById('stars');
+function tapStage(){
+  return new Promise(res=>{
+    let n=0;
+    holder.innerHTML=spots.map(([x,y],i)=>`<button class="st" type="button" aria-label="Estrella ${i+1}" style="left:${x}%;top:${y}%"></button>`).join('');
+    const bs=[...holder.children];
+    setTimeout(()=>bs.forEach(b=>b.classList.add('on')),600);
+    bs.forEach(b=>b.addEventListener('click',async()=>{
+      if(b.classList.contains('done'))return;
+      b.classList.add('done');
+      const msg=memories[n++];
+      await show(msg);
+      if(n===memories.length){await sleep(4200);bs.forEach(x=>x.classList.remove('on'));setTimeout(()=>holder.innerHTML='',1500);res()}
+    }));
+  });
+}
+
+const story=[
+  ['Hubo un tiempo\nen el que tú y yo…',3600,()=>set({pairA:.9,pair:0})],
+  ['éramos dos historias que\ntodavía no se conocían.',3800],
+  ['Vivimos días distintos.',3000],
+  ['Conocimos lugares distintos.',3000],
+  ['Guardamos recuerdos distintos.',3200],
+  ['Y durante mucho tiempo…',3000],
+  ['nuestros caminos ni siquiera\nsabían que iban a encontrarse.',4000],
+  ['Entre millones de decisiones…',3000,()=>set({pair:.25})],
+  ['millones de lugares…',2800,()=>set({pair:.45})],
+  ['y millones de momentos…',2800,()=>set({pair:.62})],
+  ['bastaba una pequeña\ndiferencia para no coincidir.',3800,()=>set({pair:.75})],
+  ['Y aun así…',3000,()=>set({pair:.86})],
+  ['entre todas esas posibilidades…',3400,()=>set({pair:.97})],
+  ['coincidimos.',4200,()=>set({pair:1,core:.5})],
+  ['Y desde entonces…',3800,()=>set({merge:1,pairA:0,form:.55,core:.8})],
+  ['mi universo tiene un\nlugar que antes no existía.',4200,()=>set({form:1})],
+  ['Nosotros.',3600],
+  ['Si alguien me preguntara\ndónde está mi lugar\nfavorito del universo…',4600,()=>set({con:1})],
+  ['no señalaría una estrella.',3400],
+  ['Te señalaría a ti.',4200,()=>set({con:0}),NAME],
+  ['Hay cosas que brillan diferente.',0,null,'Toca cada estrella y guarda un instante.','tap'],
+  ['Dicen que el universo es inmenso.',3600,()=>set({scale:.55,tilt:.36,cy:.68})],
+  ['Y probablemente tengan razón.',3200],
+  ['Pero desde que te encontré…',3200],
+  ['ya no me parece tan grande.',3600],
+  ['Porque sé exactamente\ndónde quiero estar.',4200],
+  ['Entre miles de\nmillones de estrellas…',3400],
+  ['entre millones de lugares…',3000],
+  ['entre todas las historias\nque pudieron existir…',3800],
+  ['mi coincidencia favorita…',3400],
+  ['mi coincidencia favorita…\nfue encontrarte a ti.',0,()=>set({scale:.42,tilt:.34,cy:.6}),'Para '+NAME],
+];
+
+const go=document.getElementById('go'),sign=document.getElementById('sign'),again=document.getElementById('again');
+async function intro(){
+  await sleep(900);
+  await show('Antes de nosotros…');await sleep(3200);
+  await show('ya existía todo\nun universo.');await sleep(3600);
+  await show(NAME,'Este pequeño universo es para ti',true);
+  await sleep(900);go.classList.add('on');go.focus({preventScroll:true});
+}
+go.addEventListener('click',async()=>{
+  go.classList.remove('on');go.blur();
+  await hide();await sleep(600);
+  for(const [t,d,fx,s,mode] of story){
+    if(fx)fx();
+    await show(t,s||'');
+    if(mode==='tap'){await sleep(1500);await tapStage()}
+    else if(d)await sleep(d);
+  }
+  await sleep(2500);sign.classList.add('on');
+  await sleep(2500);again.classList.add('on');
+});
+again.addEventListener('click',async()=>{
+  again.classList.remove('on');sign.classList.remove('on');
+  await hide();
+  set({pair:0,pairA:0,merge:0,form:0,scale:1,tilt:.42,con:0,cy:.66,core:0});
+  await sleep(1800);intro();
+});
+intro();
+}
+</script>
+</body>
+</html>
